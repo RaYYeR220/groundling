@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { WebSocket } from 'ws';
 import { z } from 'zod';
+import ipaddr from 'ipaddr.js';
 import type { EffectDef, GameEvent, GiftPublic, Lane, RateInfo, ServerMessage } from '@groundling/protocol';
 import { REFUND_COPY } from '@groundling/protocol';
 import { EngineError, type GiftEngine } from './engine.js';
@@ -161,7 +162,14 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
   // --- testnet faucet relay for in-browser Fiber nodes (Nervos Pudge faucet) ---
   const faucetSeen = new Map<string, number>(); // client prefix or destination address -> last claim
   let faucetDay = { day: '', n: 0 };
-  const clientKey = (raw: string) => (raw.includes(':') ? raw.split(':').slice(0, 4).join(':') : raw); // IPv6 /64
+  // normalise: IPv4-mapped -> IPv4, IPv6 -> its /64 prefix
+  const clientKey = (raw: string) => {
+    if (!ipaddr.isValid(raw)) return raw;
+    let a = ipaddr.parse(raw);
+    if (a.kind() === 'ipv6' && (a as ipaddr.IPv6).isIPv4MappedAddress()) a = (a as ipaddr.IPv6).toIPv4Address();
+    if (a.kind() === 'ipv4') return a.toString();
+    return (a as ipaddr.IPv6).toNormalizedString().split(':').slice(0, 4).join(':');
+  };
   app.post('/api/faucet', async (req) => {
     const body = z.object({ address: z.string().regex(/^ckt1[0-9a-z]{40,120}$/, 'a testnet ckt1… address') }).parse(req.body);
     const now = Date.now();
