@@ -250,7 +250,9 @@ export function Watch({ roomId }: { roomId: string }) {
                 )}
               </div>
             ) : (
-              <div className="small muted">You get a QR invoice. Pay it from your own Fiber node or wallet on {lane}; the hub connects to the public Fiber network.</div>
+              <div className="small muted">
+                You get a QR invoice. Pay it from your own Fiber node, or from a Fiber node running in your browser (<a href="/wallet" target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>set one up</a>). The hub is connected to the public {lane} network.
+              </div>
             )}
           </div>
           <div className="rail-sec">
@@ -310,6 +312,9 @@ export function Watch({ roomId }: { roomId: string }) {
                 <button className="btn sm" onClick={() => navigator.clipboard.writeText(pendingGift.invoice).then(() => say('Invoice copied'))}>
                   Copy
                 </button>
+                <a className="btn sm accent" href={`/wallet?pay=${encodeURIComponent(pendingGift.invoice)}&gift=${pendingGift.id}`} target="_blank" rel="noopener">
+                  Pay from my browser node
+                </a>
                 <Link className="btn sm" href={`/r/${pendingGift.id}`}>
                   Receipt
                 </Link>

@@ -19,6 +19,7 @@ export function Nav({ lane, children }: { lane?: 'testnet' | 'mainnet'; children
       <div className="links">
         <Link href="/live/arena">Live arena</Link>
         <Link href="/studio">Studio</Link>
+        <a href="/wallet">Wallet</a>
         <Link href="/developers">Developers</Link>
         <Link href="/proof">Proof</Link>
       </div>
