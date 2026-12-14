@@ -57,7 +57,7 @@ textarea.input { height: auto; padding: 10px 12px; font-family: var(--mono); fon
 label.field { display: grid; gap: 6px; font-size: 13px; color: var(--ink-2); }
 
 .panel { background: var(--raise); border: 1px solid var(--line); border-radius: var(--r); }
-.kicker { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+.kicker { font-family: var(--mono); font-size: 12px; color: var(--ink-3); font-weight: 400; }
 h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.02em; }
 h1 { font-family: var(--serif); font-weight: 400; letter-spacing: -.025em; line-height: 1.02; }
 

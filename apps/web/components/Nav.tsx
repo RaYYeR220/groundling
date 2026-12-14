@@ -1,11 +1,10 @@
 import Link from 'next/link';
 
-export function Mark({ size = 18 }: { size?: number }) {
-  // the open ring (held) closing into a disc (settled)
+export function Mark({ size = 20 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeDasharray="35 12" transform="rotate(-60 10 10)" />
-      <circle cx="10" cy="10" r="3.2" fill="currentColor" />
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="10" cy="9" r="6.5" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="10" cy="15.5" r="2.6" fill="rgb(var(--accent))" />
     </svg>
   );
 }
