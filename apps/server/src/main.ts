@@ -26,6 +26,7 @@ async function main() {
   const guestNodes: Partial<Record<Lane, FiberRpc>> = {};
   const studioNodes: Partial<Record<Lane, FiberRpc>> = {};
   const hubPubkeys: Partial<Record<Lane, string>> = {};
+  const guestPubkeys: Partial<Record<Lane, string>> = {};
   const guestCfg: Partial<Record<Lane, GuestLaneConfig>> = {};
 
   for (const lane of ['testnet', 'mainnet'] as Lane[]) {
@@ -41,6 +42,7 @@ async function main() {
     if (guestUrl) {
       const g = new FiberRpc({ url: guestUrl });
       guestNodes[lane] = g;
+      guestPubkeys[lane] = (await g.nodeInfo()).pubkey;
       guestCfg[lane] = {
         node: g,
         budgetCents: Number(env(`${P}_GUEST_BUDGET_CENTS`, lane === 'testnet' ? '60' : '6')),
@@ -104,7 +106,7 @@ async function main() {
   const app = Fastify({ logger: { level: 'warn' }, trustProxy: '127.0.0.1' });
   await app.register(cors, { origin: (opt('CORS_ORIGINS') ?? '*').split(',') });
   await app.register(websocket);
-  registerApi(app, { store, rooms, engine, guest, rate, guestNodes, studioNodes, hubPubkeys, demoRoomIds: demo, demoKey });
+  registerApi(app, { store, rooms, engine, guest, rate, guestNodes, studioNodes, hubPubkeys, guestPubkeys, demoRoomIds: demo, demoKey });
   await app.listen({ port: Number(env('PORT', '8787')), host: env('HOST', '127.0.0.1') });
   console.log(`groundling server on :${env('PORT', '8787')}`);
 }

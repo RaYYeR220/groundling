@@ -20,6 +20,7 @@ export interface ApiDeps {
   guestNodes: Partial<Record<Lane, FiberRpc>>;
   studioNodes: Partial<Record<Lane, FiberRpc>>;
   hubPubkeys: Partial<Record<Lane, string>>;
+  guestPubkeys: Partial<Record<Lane, string>>;
   demoRoomIds: Set<string>;
   /** public key for the open demo studio: view + capped withdrawals only */
   demoKey: string;
@@ -143,7 +144,8 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
     if (row.payer === 'guest') {
       const node = d.guestNodes[row.lane];
       const p = await node?.getPayment(row.payment_hash).catch(() => null);
-      if (p) payerSide = { status: p.status, fee: p.fee, error: p.failed_error ?? null, preimage: p.payment_preimage ?? null, hops: p.routers?.[0]?.nodes.map((n) => n.pubkey) ?? [] };
+      // fnn 0.10 does not return the route from get_payment; the path is payer -> hub -> receiver by construction
+      if (p) payerSide = { status: p.status, fee: p.fee, error: p.failed_error ?? null, preimage: p.payment_preimage ?? null, payerPubkey: d.guestPubkeys[row.lane] ?? null, hops: p.routers?.[0]?.nodes.map((n) => n.pubkey) ?? [] };
     }
     return { gift: toPublic(row), room: lr ? d.rooms.toPublic(lr) : null, payerSide, hub: d.hubPubkeys[row.lane] ?? null };
   });

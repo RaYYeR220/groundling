@@ -81,6 +81,7 @@ export function Watch({ roomId }: { roomId: string }) {
   const [toast, setToast] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null); // gift id shown in the invoice modal
+  const [optimistic, setOptimistic] = useState<{ key: number; effect: string; name: string; priceCents: number; mode: 'guest' | 'external' } | null>(null);
   const mine = useRef(new Set<string>());
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -146,6 +147,7 @@ export function Watch({ roomId }: { roomId: string }) {
     }
     if (!name) setName(n);
     setBusy(e.id);
+    setOptimistic({ key: Date.now(), effect: e.id, name: n, priceCents: e.priceCents, mode });
     try {
       if (mode === 'guest') {
         const g = guest ?? (await openGuest(n));
@@ -163,6 +165,7 @@ export function Watch({ roomId }: { roomId: string }) {
       say(m);
     } finally {
       setBusy(null);
+      setOptimistic(null);
     }
   }
 
@@ -286,7 +289,17 @@ export function Watch({ roomId }: { roomId: string }) {
             <span className="tiny faint mono">{live.rate ? `1 CKB = $${live.rate.usdPerCkb.toFixed(5)}` : ''}</span>
           </div>
           <div className="feed">
-            {live.gifts.length === 0 && <div className="small faint" style={{ padding: 18 }}>No gifts yet. Be the first.</div>}
+            {optimistic && (
+              <div className="feed-row" key={optimistic.key}>
+                <span className="sg invoiced" />
+                <span>
+                  <span className="who">{optimistic.name}</span> <span className="chip" style={{ marginLeft: 6, padding: '0 6px' }}>you</span> <span className="muted">· {optimistic.effect}</span>
+                  <div className="sub">{optimistic.mode === 'guest' ? 'cutting the hold invoice and paying…' : 'cutting the hold invoice…'}</div>
+                </span>
+                <span className="amt">{fmtUsd(optimistic.priceCents)}</span>
+              </div>
+            )}
+            {live.gifts.length === 0 && !optimistic && <div className="small faint" style={{ padding: 18 }}>No gifts yet. Be the first.</div>}
             {live.gifts.map((g) => (
               <FeedRow key={g.id} g={g} mine={mine.current.has(g.id)} rate={live.rate} />
             ))}

@@ -8,7 +8,7 @@ Everything below runs on Fiber testnet against nodes we operate. Nothing needs a
 
 **2. Make it refund (30 s).** Press **Shield** twice in a row. The second shield can't land while the first is still up, so its invoice is cancelled: the row turns dashed, `refunded · already active on stream`, and your guest balance goes back up. **Repair** on a full-health core refunds the same way.
 
-**3. Check a receipt (1 min).** Click any settled row. The receipt shows the route (payer → hub → streamer, with the real node keys from `get_payment`), each step's timing, and the preimage. Press **Verify in this browser**: it computes `sha256(preimage)` locally and compares it with the payment hash. A refunded gift's receipt shows the preimage was never revealed.
+**3. Check a receipt (1 min).** Click any settled row. The receipt shows the route (payer node → hub → streamer node, with their public keys), the payer's own `get_payment` status and routing fee, each step's timing, and the preimage. Press **Verify in this browser**: it computes `sha256(preimage)` locally and compares it with the payment hash. A refunded gift's receipt shows the preimage was never revealed.
 
 **4. See the streamer side (1 min).** Open https://groundling-live.vercel.app/studio/arena?key=demo. Earnings tick up only on settlement, held amounts show separately, and the ledger lists every gift with its state. To test a payout, create an invoice on your own Fiber testnet node and paste it into **Withdraw** (up to 50 CKB).
 

@@ -13,7 +13,7 @@ interface ReceiptData {
   gift: GiftPublic;
   room: RoomPublic | null;
   hub: string | null;
-  payerSide: { status: string; fee: string; error: string | null; preimage: string | null; hops: string[] } | null;
+  payerSide: { status: string; fee: string; error: string | null; preimage: string | null; payerPubkey?: string | null; hops: string[] } | null;
 }
 
 async function sha256Hex(hex: string) {
@@ -112,10 +112,10 @@ export function Receipt({ id }: { id: string }) {
           <div className="panel" style={{ padding: 20 }}>
             <div className="kicker" style={{ marginBottom: 14 }}>Route</div>
             <div className="stack" style={{ gap: 8 }}>
-              {(d.payerSide?.hops.length ? d.payerSide.hops : [g.payer === 'guest' ? 'guest wallet node' : 'your wallet', d.hub ?? 'hub', d.room?.receiverPubkey ?? 'streamer']).map((h, i, arr) => (
+              {(d.payerSide?.hops.length ? d.payerSide.hops : [d.payerSide?.payerPubkey ?? (g.payer === 'guest' ? 'guest wallet node' : 'your wallet'), d.hub ?? 'hub', d.room?.receiverPubkey ?? 'streamer']).map((h, i, arr) => (
                 <div key={i} className="row small">
                   <span className={`sg ${i === arr.length - 1 ? (refunded ? 'refunded' : g.state === 'settled' ? 'settled' : 'held') : 'settled'}`} />
-                  <span className="muted">{i === 0 ? 'payer' : i === arr.length - 1 ? (d.room?.custody === 'own-node' ? 'streamer’s own node' : 'streamer (studio node)') : 'Groundling hub'}</span>
+                  <span className="muted">{i === 0 ? (g.payer === 'guest' ? 'payer (guest wallet node)' : 'payer') : i === arr.length - 1 ? (d.room?.custody === 'own-node' ? 'streamer’s own node' : 'streamer (studio node)') : 'Groundling hub'}</span>
                   <span className="mono faint grow" style={{ textAlign: 'right' }}>{h.startsWith('0') ? short(h, 8) : h}</span>
                 </div>
               ))}
