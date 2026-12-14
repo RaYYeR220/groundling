@@ -70,11 +70,11 @@ async function main() {
   // demo rooms
   const demoKey = env('DEMO_OWNER_KEY');
   const demo = new Set<string>();
-  const seed = async (spec: Parameters<Rooms['create']>[0]) => {
-    demo.add(spec.id!);
+  const seed = async (spec: Parameters<Rooms['create']>[0], ownerKey = demoKey) => {
+    if (ownerKey === demoKey) demo.add(spec.id!);
     if (rooms.get(spec.id!)) return;
     try {
-      await rooms.create({ ...spec, ownerKey: demoKey }, (lr) => sieges.push(lr));
+      await rooms.create({ ...spec, ownerKey }, (lr) => sieges.push(lr));
     } catch (e) {
       console.error(`demo room ${spec.id} not created`, e);
     }
@@ -85,7 +85,8 @@ async function main() {
     const ownUrl = opt('OWN_NODE_RPC');
     if (ownUrl) await seed({ id: 'own-node', title: 'Core Siege — on the streamer’s own node', streamer: 'Rin', lane: 'testnet', game: 'core-siege', custody: 'own-node', rpcUrl: ownUrl, rpcToken: opt('OWN_NODE_TOKEN') });
   }
-  if (lanes.mainnet) await seed({ id: 'mainnet', title: 'Core Siege — real CKB on mainnet', streamer: 'Groundling', lane: 'mainnet', game: 'core-siege', custody: 'hosted', devSharePct: 0 });
+  // the mainnet room is never controlled by the public demo key
+  if (lanes.mainnet) await seed({ id: 'mainnet', title: 'Core Siege — real CKB on mainnet', streamer: 'Groundling', lane: 'mainnet', game: 'core-siege', custody: 'hosted', devSharePct: 0 }, env('MAINNET_OWNER_KEY'));
 
   await engine.recover();
   engine.start();
@@ -94,7 +95,7 @@ async function main() {
   const app = Fastify({ logger: { level: 'warn' }, trustProxy: '127.0.0.1' });
   await app.register(cors, { origin: (opt('CORS_ORIGINS') ?? '*').split(',') });
   await app.register(websocket);
-  registerApi(app, { store, rooms, engine, guest, rate, guestNodes, studioNodes, hubPubkeys, demoRoomIds: demo });
+  registerApi(app, { store, rooms, engine, guest, rate, guestNodes, studioNodes, hubPubkeys, demoRoomIds: demo, demoKey });
   await app.listen({ port: Number(env('PORT', '8787')), host: env('HOST', '127.0.0.1') });
   console.log(`groundling server on :${env('PORT', '8787')}`);
 }

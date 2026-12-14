@@ -92,7 +92,7 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
       // core
       const hp = snap.core.hp / snap.core.max;
       ctx.lineWidth = lw(2);
-      for (const r of [88, 72]) {
+      for (const r of [104, 84]) {
         ctx.strokeStyle = pal.inkA(0.22);
         ctx.beginPath();
         ctx.arc(CX, CY, r, 0, Math.PI * 2);
@@ -101,32 +101,33 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
       ctx.strokeStyle = pal.inkA(0.18);
       ctx.lineWidth = lw(3);
       ctx.beginPath();
-      ctx.arc(CX, CY, 56, 0, Math.PI * 2);
+      ctx.arc(CX, CY, 64, 0, Math.PI * 2);
       ctx.stroke();
       ctx.strokeStyle = hp < 0.3 ? pal.chaos : pal.ink;
+      ctx.lineWidth = lw(5);
       ctx.beginPath();
-      ctx.arc(CX, CY, 56, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hp);
+      ctx.arc(CX, CY, 64, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hp);
       ctx.stroke();
       ctx.fillStyle = pal.ink;
       ctx.beginPath();
-      ctx.arc(CX, CY, 7, 0, Math.PI * 2);
+      ctx.arc(CX, CY, 10, 0, Math.PI * 2);
       ctx.fill();
       // shield arc
       if (snap.core.shieldUntil > now) {
         const left = (snap.core.shieldUntil - now) / 8000;
         ctx.strokeStyle = pal.help;
-        ctx.lineWidth = lw(3);
+        ctx.lineWidth = lw(5);
         ctx.beginPath();
-        ctx.arc(CX, CY, 112, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, left));
+        ctx.arc(CX, CY, 128, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, left));
         ctx.stroke();
         ctx.strokeStyle = pal.helpA(0.18);
         ctx.beginPath();
-        ctx.arc(CX, CY, 112, 0, Math.PI * 2);
+        ctx.arc(CX, CY, 128, 0, Math.PI * 2);
         ctx.stroke();
       }
 
       // shots
-      ctx.lineWidth = lw(1.5);
+      ctx.lineWidth = lw(2);
       for (let i = 0; i < snap.shots.length; i += 4) {
         ctx.strokeStyle = pal.inkA(0.5 * (1 - t));
         ctx.beginPath();
@@ -155,11 +156,11 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
           ctx.translate(x, y);
           ctx.rotate(a);
           ctx.strokeStyle = label >= 0 ? pal.chaos : pal.chaosA(0.75);
-          ctx.lineWidth = lw(2);
+          ctx.lineWidth = lw(3);
           ctx.beginPath();
-          ctx.moveTo(-6, -7);
-          ctx.lineTo(5, 0);
-          ctx.lineTo(-6, 7);
+          ctx.moveTo(-9, -10);
+          ctx.lineTo(8, 0);
+          ctx.lineTo(-9, 10);
           ctx.stroke();
           ctx.restore();
         } else {
@@ -168,8 +169,8 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
           ctx.beginPath();
           for (let s = 0; s < 6; s++) {
             const ang = (Math.PI / 3) * s + Math.PI / 6;
-            const px = x + Math.cos(ang) * 22;
-            const py = y + Math.sin(ang) * 22;
+            const px = x + Math.cos(ang) * 28;
+            const py = y + Math.sin(ang) * 28;
             if (s === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
@@ -181,10 +182,10 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
         if (label >= 0 && !labelled.has(label)) {
           labelled.add(label);
           const name = snap.labels[label] ?? '';
-          ctx.font = '500 18px "General Sans", sans-serif';
+          ctx.font = '500 24px "General Sans", sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = pal.chaos;
-          ctx.fillText(name, x, y - (kind === 1 ? 32 : 16));
+          ctx.fillText(name, x, y - (kind === 1 ? 40 : 22));
         }
       }
 
@@ -198,7 +199,7 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
       }
       trail.push({ x: cx, y: cy });
       while (trail.length > (ch.overclockUntil > now ? 26 : 14)) trail.shift();
-      ctx.lineWidth = lw(1.5);
+      ctx.lineWidth = lw(2.5);
       for (let i = 1; i < trail.length; i++) {
         ctx.strokeStyle = pal.inkA((i / trail.length) * 0.35);
         ctx.beginPath();
@@ -210,18 +211,18 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
         ctx.strokeStyle = pal.help;
         ctx.lineWidth = lw(2);
         ctx.beginPath();
-        ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 26, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.fillStyle = ch.blindUntil > now ? pal.ink3 : pal.ink;
       ctx.beginPath();
-      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 13, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = pal.ink;
       ctx.lineWidth = lw(2);
       ctx.beginPath();
-      ctx.moveTo(cx + Math.cos(ch.a) * 11, cy + Math.sin(ch.a) * 11);
-      ctx.lineTo(cx + Math.cos(ch.a) * 19, cy + Math.sin(ch.a) * 19);
+      ctx.moveTo(cx + Math.cos(ch.a) * 16, cy + Math.sin(ch.a) * 16);
+      ctx.lineTo(cx + Math.cos(ch.a) * 28, cy + Math.sin(ch.a) * 28);
       ctx.stroke();
 
       // blackout: dim everything outside the champion's light
@@ -271,23 +272,23 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
           const p = age / 2600;
           const help = HELP.has(e.effect);
           const text = `${e.by} · ${EFFECT_LABEL[e.effect] ?? e.effect}`;
-          ctx.font = '500 22px "General Sans", sans-serif';
-          const w = ctx.measureText(text).width + 40;
+          ctx.font = '500 28px "General Sans", sans-serif';
+          const w = ctx.measureText(text).width + 48;
           const x = Math.min(ARENA.w - w / 2 - 12, Math.max(w / 2 + 12, e.x));
           const y = Math.max(40, e.y - 40 - p * 30);
           ctx.globalAlpha = p < 0.8 ? 1 : (1 - p) / 0.2;
           ctx.fillStyle = transparent ? 'rgba(12,12,11,.82)' : pal.ground;
-          ctx.fillRect(x - w / 2, y - 22, w, 38);
+          ctx.fillRect(x - w / 2, y - 26, w, 46);
           ctx.strokeStyle = help ? pal.help : pal.chaos;
           ctx.lineWidth = lw(1.5);
-          ctx.strokeRect(x - w / 2, y - 22, w, 38);
+          ctx.strokeRect(x - w / 2, y - 26, w, 46);
           ctx.fillStyle = help ? pal.help : pal.chaos;
           ctx.beginPath();
-          ctx.arc(x - w / 2 + 16, y - 3, 5, 0, Math.PI * 2);
+          ctx.arc(x - w / 2 + 18, y - 3, 6, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = pal.ink;
           ctx.textAlign = 'left';
-          ctx.fillText(text, x - w / 2 + 28, y + 5);
+          ctx.fillText(text, x - w / 2 + 32, y + 7);
           ctx.globalAlpha = 1;
         }
       }

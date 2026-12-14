@@ -19,6 +19,7 @@ interface StudioData {
   payouts: { id: string; amount: string; status: string; error: string | null; created_at: number; payment_hash: string }[];
   channel: { local: string; remote: string; peer: string; outpoint: string | null } | null;
   sdkKey: string | null;
+  demoSession?: boolean;
   rate: RateInfo | null;
 }
 type Keys = Record<string, string>;
@@ -187,7 +188,7 @@ export function StudioRoom({ roomId, keyParam, demoKey }: { roomId: string; keyP
           </div>
           <div className="row">
             <Link className="btn" href={`/live/${roomId}`}>Open watch page</Link>
-            <button className="btn" onClick={() => patch({ paused: !d.room.paused })}>{d.room.paused ? 'Resume gifts' : 'Pause gifts'}</button>
+            {!d.demoSession && <button className="btn" onClick={() => patch({ paused: !d.room.paused })}>{d.room.paused ? 'Resume gifts' : 'Pause gifts'}</button>}
           </div>
         </div>
 
@@ -245,7 +246,13 @@ export function StudioRoom({ roomId, keyParam, demoKey }: { roomId: string; keyP
           </div>
         </div>
 
-        {d.room.game === 'core-siege' && (
+        {d.demoSession && (
+          <div className="panel small muted" style={{ padding: '12px 16px', marginTop: 20 }}>
+            This is the shared demo studio: you see everything the streamer sees and can withdraw up to 50 CKB to your own Fiber node. Pausing and pricing are locked here so the live arena stays up for everyone; <Link href="/studio" style={{ textDecoration: 'underline' }}>open your own room</Link> to try them.
+          </div>
+        )}
+
+        {d.room.game === 'core-siege' && !d.demoSession && (
           <div className="panel" style={{ padding: 20, marginTop: 20 }}>
             <div className="kicker" style={{ marginBottom: 12 }}>Prices (US cents, converted to CKB at the live rate per gift)</div>
             <div className="row wrap" style={{ gap: 12 }}>

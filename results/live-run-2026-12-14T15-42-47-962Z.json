@@ -1,0 +1,151 @@
+{
+  "summary": {
+    "api": "https://api.136-85-58-185.sslip.io",
+    "room": "arena",
+    "at": "2026-12-14T15:42:47.962Z",
+    "gifts": 8,
+    "settled": 7,
+    "refunded": 1,
+    "heldMs": {
+      "p50": 134,
+      "max": 184
+    },
+    "settleMs": {
+      "p50": 3,
+      "max": 7
+    },
+    "tapToSettledMs": {
+      "p50": 169
+    },
+    "checks": {
+      "everySettledPreimageMatches": true,
+      "everySettledPayerSucceeded": true,
+      "noRefundRevealsPreimage": true,
+      "everyRefundFailedBackToPayer": true,
+      "negativeControlRefunded": true
+    },
+    "passed": true
+  },
+  "rows": [
+    {
+      "effect": "swarm",
+      "id": "0534e3ba-d3b4-416d-be07-c2c4dd9ed512",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 81,
+      "landMs": 29,
+      "settleMs": 7,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/0534e3ba-d3b4-416d-be07-c2c4dd9ed512"
+    },
+    {
+      "effect": "shield",
+      "id": "c67cc48c-6dea-4870-88ef-012d34f8f4bd",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 184,
+      "landMs": 25,
+      "settleMs": 3,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/c67cc48c-6dea-4870-88ef-012d34f8f4bd"
+    },
+    {
+      "effect": "shield",
+      "id": "3105fab9-2b98-4b9e-8af9-53cd55740801",
+      "state": "refunded",
+      "refundReason": "already_active",
+      "payer": "Failed",
+      "payerError": "InvoiceCancelled",
+      "heldMs": 131,
+      "landMs": null,
+      "settleMs": null,
+      "preimageRevealed": false,
+      "preimageMatches": null,
+      "hops": 0,
+      "receipt": "/r/3105fab9-2b98-4b9e-8af9-53cd55740801"
+    },
+    {
+      "effect": "swarm",
+      "id": "8d935c93-27b7-40fb-a35b-3631446807e3",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 119,
+      "landMs": 3,
+      "settleMs": 2,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/8d935c93-27b7-40fb-a35b-3631446807e3"
+    },
+    {
+      "effect": "meteor",
+      "id": "1eb85199-6ac8-4ed5-9299-2ad41b452f63",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 134,
+      "landMs": 1228,
+      "settleMs": 2,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/1eb85199-6ac8-4ed5-9299-2ad41b452f63"
+    },
+    {
+      "effect": "overclock",
+      "id": "5b8f3fd1-e981-43c5-ab5c-d577a768a588",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 139,
+      "landMs": 25,
+      "settleMs": 3,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/5b8f3fd1-e981-43c5-ab5c-d577a768a588"
+    },
+    {
+      "effect": "swarm",
+      "id": "064c7a40-25da-4a89-90ec-fd94abdd342a",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 149,
+      "landMs": 47,
+      "settleMs": 3,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/064c7a40-25da-4a89-90ec-fd94abdd342a"
+    },
+    {
+      "effect": "brute",
+      "id": "13e75e17-472b-49f7-89a1-3265b1d6c959",
+      "state": "settled",
+      "refundReason": null,
+      "payer": "Success",
+      "payerError": null,
+      "heldMs": 114,
+      "landMs": 52,
+      "settleMs": 3,
+      "preimageRevealed": true,
+      "preimageMatches": true,
+      "hops": 0,
+      "receipt": "/r/13e75e17-472b-49f7-89a1-3265b1d6c959"
+    }
+  ]
+}

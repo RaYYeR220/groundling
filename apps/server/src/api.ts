@@ -20,6 +20,8 @@ export interface ApiDeps {
   studioNodes: Partial<Record<Lane, FiberRpc>>;
   hubPubkeys: Partial<Record<Lane, string>>;
   demoRoomIds: Set<string>;
+  /** public key for the open demo studio: view + capped withdrawals only */
+  demoKey: string;
 }
 
 const nameSchema = z.string().trim().min(1).max(24).regex(/^[\p{L}\p{N} ._'-]+$/u, 'letters, numbers, spaces');
@@ -94,10 +96,13 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
     if (!lr) throw Object.assign(new Error('No such room'), { statusCode: 404 });
     return lr;
   };
+  /** Returns true when the caller uses the public demo key (view and capped withdrawals only). */
   const owner = (req: FastifyRequest, lr: LiveRoom) => {
     const key = (req.headers['x-owner-key'] as string | undefined) ?? '';
     if (key !== lr.row.owner_key) throw Object.assign(new Error('Wrong studio key'), { statusCode: 403 });
+    return d.demoRoomIds.has(lr.row.id) && key === d.demoKey;
   };
+  let demoPaidToday = { day: '', shannons: 0n };
 
   app.setErrorHandler((err: Error & { statusCode?: number }, _req, reply) => {
     if (err instanceof EngineError) {
@@ -151,6 +156,24 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
     return { ...v, gifts: d.store.sessionGifts(req.params.id, 30).map(toPublic) };
   });
 
+  // --- testnet faucet relay for in-browser Fiber nodes (Nervos Pudge faucet) ---
+  const faucetIps = new Map<string, number>();
+  app.post('/api/faucet', async (req) => {
+    const body = z.object({ address: z.string().regex(/^ckt1[0-9a-z]{40,120}$/, 'a testnet ckt1… address') }).parse(req.body);
+    const last = faucetIps.get(ip(req)) ?? 0;
+    if (Date.now() - last < 3_600_000) throw Object.assign(new Error('One faucet claim per hour from this address'), { statusCode: 429 });
+    faucetIps.set(ip(req), Date.now());
+    const r = await fetch('https://faucet-api.nervos.org/claim_events', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ claim_event: { address_hash: body.address, amount: '10000' } }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const j = (await r.json().catch(() => ({}))) as { data?: { attributes?: { status?: string } }; error?: unknown };
+    if (!r.ok) throw Object.assign(new Error('The Nervos faucet refused this claim (monthly limit?)'), { statusCode: 502 });
+    return { ok: true, amountCkb: 10000, status: j.data?.attributes?.status ?? 'pending' };
+  });
+
   // --- stats for the proof page ---
   app.get('/api/stats', async () => {
     const since = Date.now() - 7 * 86_400_000;
@@ -201,7 +224,7 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
 
   app.get<{ Params: { id: string } }>('/api/studio/rooms/:id', async (req) => {
     const lr = roomOr404(req.params.id);
-    owner(req, lr);
+    const demoSession = owner(req, lr);
     let channel: unknown = null;
     if (lr.row.custody === 'hosted') {
       const studio = d.studioNodes[lr.row.lane];
@@ -218,14 +241,15 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
       gifts: d.store.roomGifts(lr.row.id, 200).map(toPublic),
       payouts: d.store.payouts(lr.row.id),
       channel,
-      sdkKey: lr.row.sdk_key,
+      sdkKey: demoSession ? null : lr.row.sdk_key,
+      demoSession,
       rate: d.rate.current,
     };
   });
 
   app.patch<{ Params: { id: string } }>('/api/studio/rooms/:id', async (req) => {
     const lr = roomOr404(req.params.id);
-    owner(req, lr);
+    if (owner(req, lr)) throw Object.assign(new Error('The demo studio can’t change shared room settings. Create your own room to try pausing and pricing.'), { statusCode: 403 });
     const body = z.object({ paused: z.boolean().optional(), prices: z.record(z.string(), z.number().int().min(1).max(500)).optional() }).parse(req.body);
     if (body.paused !== undefined) d.rooms.setPaused(lr, body.paused);
     if (body.prices && lr.row.game === 'core-siege') d.rooms.setPrices(lr, body.prices);
@@ -237,17 +261,17 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
   const withdrawing = new Set<string>();
   app.post<{ Params: { id: string } }>('/api/studio/rooms/:id/withdraw', async (req) => {
     const lr = roomOr404(req.params.id);
-    owner(req, lr);
+    const demoSession = owner(req, lr);
     if (withdrawing.has(lr.row.id)) throw Object.assign(new Error('A withdrawal is already in progress'), { statusCode: 409 });
     withdrawing.add(lr.row.id);
     try {
-      return await withdraw(lr, req.body);
+      return await withdraw(lr, req.body, demoSession);
     } finally {
       withdrawing.delete(lr.row.id);
     }
   });
 
-  async function withdraw(lr: LiveRoom, rawBody: unknown) {
+  async function withdraw(lr: LiveRoom, rawBody: unknown, demoSession: boolean) {
     if (lr.row.custody !== 'hosted') throw Object.assign(new Error('Own-node rooms are paid straight into your channel'), { statusCode: 400 });
     const body = z.object({ invoice: z.string().min(20).max(2000) }).parse(rawBody);
     const studio = d.studioNodes[lr.row.lane]!;
@@ -257,8 +281,14 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
     if (amount <= 0n) throw Object.assign(new Error('The invoice needs an amount'), { statusCode: 400 });
     const t = d.store.roomTotals(lr.row.id);
     const available = BigInt(t.settled) - BigInt(t.dev) - BigInt(t.paidOut);
-    const cap = d.demoRoomIds.has(lr.row.id) ? 50n * 100_000_000n : available;
+    const cap = demoSession ? 50n * 100_000_000n : available;
     if (amount > available || amount > cap) throw Object.assign(new Error(`Available to withdraw: ${Number(available < cap ? available : cap) / 1e8} CKB`), { statusCode: 400 });
+    if (demoSession) {
+      const day = new Date().toISOString().slice(0, 10);
+      if (demoPaidToday.day !== day) demoPaidToday = { day, shannons: 0n };
+      if (demoPaidToday.shannons + amount > 1000n * 100_000_000n) throw Object.assign(new Error('The demo studio has paid out its 1,000 CKB for today'), { statusCode: 429 });
+      demoPaidToday.shannons += amount;
+    }
     const id = crypto.randomUUID();
     const hash = parsed.invoice.data.payment_hash;
     d.store.insertPayout({ id, room_id: lr.row.id, invoice: body.invoice, amount: amount.toString(), payment_hash: hash, status: 'Created', error: null, created_at: Date.now() });
