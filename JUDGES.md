@@ -2,6 +2,8 @@
 
 Everything below runs on Fiber testnet against nodes we operate. Nothing needs an install, a wallet or a faucet.
 
+**0. The front page is live (15 s).** https://groundling-live.vercel.app shows the real arena in the middle of a ring of viewers; each thread is a real gift from the arena's feed (demo viewers fill in only while it is quiet, and the footer says so). Click any viewer dot to send a real gift from that spot.
+
 **1. Send a gift (1 min).** Open https://groundling-live.vercel.app/live/arena, type a name, press **Swarm** or **Meteor**. A guest wallet (a real Fiber node we run, with a small testnet budget) pays the hold invoice. Watch the row in the feed go `held · held in ~130 ms` → `landed` → `settled · 3 ms after landing`, and your name appear in the arena.
 
 **2. Make it refund (30 s).** Press **Shield** twice in a row. The second shield can't land while the first is still up, so its invoice is cancelled: the row turns dashed, `refunded · already active on stream`, and your guest balance goes back up. **Repair** on a full-health core refunds the same way.
