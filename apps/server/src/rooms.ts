@@ -3,6 +3,7 @@ import type { EffectDef, Lane, RoomPublic } from '@groundling/protocol';
 import { CORE_SIEGE_EFFECTS } from '@groundling/protocol';
 import type { GameAdapter, InvoiceBackend, RoomRuntime } from './engine.js';
 import { FiberRpc } from './fiber/rpc.js';
+import { assertPublicHttpsUrl } from './fiber/publicOnly.js';
 import { CoreSiege } from './game/coreSiege.js';
 import { RemoteGame } from './sdkGame.js';
 import type { RoomRow, Store } from './store.js';
@@ -106,11 +107,13 @@ export class Rooms {
     let backend: InvoiceBackend;
     if (row.custody === 'own-node') {
       if (!row.rpc_url) throw new Error('own-node room without rpc url');
-      const rpc = new FiberRpc({ url: row.rpc_url, token: row.rpc_token ?? undefined });
+      assertPublicHttpsUrl(row.rpc_url);
+      const rpc = new FiberRpc({ url: row.rpc_url, token: row.rpc_token ?? undefined, untrusted: true });
       // An invoice-scoped token cannot call node_info, so we learn the pubkey from a probe invoice.
       const probe = await rpc.newInvoice({ amount: 1n, description: 'Groundling connection check', expirySec: 60, mainnet: row.lane === 'mainnet' });
-      const parsed = await rpc.parseInvoice(probe.invoice_address).catch(() => null);
-      const pubkey = (parsed as unknown as { invoice?: { data?: { attrs?: { payee_public_key?: string }[] } } })?.invoice?.data?.attrs?.find((a) => a.payee_public_key)?.payee_public_key ?? 'own-node';
+      const attrs = (probe.invoice as unknown as { data?: { attrs?: Record<string, unknown>[] } }).data?.attrs ?? [];
+      const pk = attrs.map((a) => a.payee_public_key ?? a.PayeePublicKey).find((v) => typeof v === 'string');
+      const pubkey = typeof pk === 'string' ? pk : 'own-node';
       await rpc.cancelInvoice(probe.invoice.data.payment_hash).catch(() => {});
       backend = new FiberInvoices(rpc, pubkey, row.lane === 'mainnet');
     } else {

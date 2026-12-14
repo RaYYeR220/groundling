@@ -2,6 +2,8 @@ import type { WebSocket } from 'ws';
 import type { RefundReason, SdkClientMessage, SdkServerMessage } from '@groundling/protocol';
 import type { ApplyResult, GameAdapter, HeldGift } from './engine.js';
 
+const SDK_REASONS = new Set<RefundReason>(['at_capacity', 'already_active', 'no_effect', 'round_over', 'game_rejected']);
+
 /**
  * A third-party game connected over the SDK socket. The game receives `gift.held` while the
  * viewer's payment is locked, and answers `gift.landed` or `gift.rejected`. Its answer decides
@@ -20,17 +22,23 @@ export class RemoteGame implements GameAdapter {
     this.sockets.add(ws);
     ws.send(JSON.stringify(hello));
     ws.on('message', (raw) => {
-      let msg: SdkClientMessage;
       try {
-        msg = JSON.parse(String(raw)) as SdkClientMessage;
+        const msg = JSON.parse(String(raw)) as Partial<SdkClientMessage> | null;
+        if (!msg || typeof msg !== 'object' || typeof msg.giftId !== 'string') return;
+        const done = this.waiting.get(msg.giftId);
+        if (!done) return;
+        if (msg.t === 'gift.landed') {
+          this.waiting.delete(msg.giftId);
+          const detail = typeof msg.detail === 'string' ? msg.detail.slice(0, 160) : 'landed';
+          done({ landed: true, tick: ++this.seq, round: 0, detail });
+        } else if (msg.t === 'gift.rejected') {
+          this.waiting.delete(msg.giftId);
+          const reason = SDK_REASONS.has(msg.reason as RefundReason) ? (msg.reason as RefundReason) : 'game_rejected';
+          done({ landed: false, reason });
+        }
       } catch {
-        return;
+        /* malformed frame: ignore */
       }
-      const done = this.waiting.get(msg.giftId);
-      if (!done) return;
-      this.waiting.delete(msg.giftId);
-      if (msg.t === 'gift.landed') done({ landed: true, tick: ++this.seq, round: 0, detail: (msg.detail ?? 'landed').slice(0, 160) });
-      else if (msg.t === 'gift.rejected') done({ landed: false, reason: msg.reason as RefundReason });
     });
     ws.on('close', () => this.sockets.delete(ws));
   }

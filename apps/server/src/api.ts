@@ -59,7 +59,7 @@ function limited(key: string, perSec: number) {
 }
 
 function ip(req: FastifyRequest) {
-  return (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip;
+  return req.ip; // resolved by Fastify from the trusted local proxy only
 }
 
 function pct(xs: number[], p: number) {
@@ -192,7 +192,9 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
     try {
       lr = await d.rooms.create(body, wireSiege);
     } catch (e) {
-      throw Object.assign(new Error(`Could not reach that node: ${String((e as Error).message).slice(0, 160)}`), { statusCode: 400 });
+      const msg = (e as Error).message;
+      const safe = /https|publicly reachable|credentials/.test(msg) ? msg : 'Could not reach that node with this token. Check the URL, that the token grants read/write("invoices"), and that the node is online.';
+      throw Object.assign(new Error(safe), { statusCode: 400 });
     }
     return { room: d.rooms.toPublic(lr), ownerKey: lr.row.owner_key, sdkKey: lr.row.sdk_key };
   });
@@ -232,11 +234,22 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
     return { room: pub };
   });
 
+  const withdrawing = new Set<string>();
   app.post<{ Params: { id: string } }>('/api/studio/rooms/:id/withdraw', async (req) => {
     const lr = roomOr404(req.params.id);
     owner(req, lr);
+    if (withdrawing.has(lr.row.id)) throw Object.assign(new Error('A withdrawal is already in progress'), { statusCode: 409 });
+    withdrawing.add(lr.row.id);
+    try {
+      return await withdraw(lr, req.body);
+    } finally {
+      withdrawing.delete(lr.row.id);
+    }
+  });
+
+  async function withdraw(lr: LiveRoom, rawBody: unknown) {
     if (lr.row.custody !== 'hosted') throw Object.assign(new Error('Own-node rooms are paid straight into your channel'), { statusCode: 400 });
-    const body = z.object({ invoice: z.string().min(20).max(2000) }).parse(req.body);
+    const body = z.object({ invoice: z.string().min(20).max(2000) }).parse(rawBody);
     const studio = d.studioNodes[lr.row.lane]!;
     const parsed = await studio.parseInvoice(body.invoice).catch(() => null);
     if (!parsed) throw Object.assign(new Error('That is not a Fiber invoice for this network'), { statusCode: 400 });
@@ -260,10 +273,13 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
       d.store.updatePayout(id, { status: final.status, error: final.failed_error ?? null });
       return { status: final.status, error: final.failed_error ?? null, paymentHash: hash, fee: final.fee };
     } catch (e) {
-      d.store.updatePayout(id, { status: 'Failed', error: String((e as Error).message) });
-      throw Object.assign(new Error(String((e as Error).message)), { statusCode: 502 });
+      // Never assume failure: only a node-confirmed Failed frees the balance again.
+      const known = await studio.getPayment(hash).catch(() => null);
+      const status = known?.status ?? 'Inflight';
+      d.store.updatePayout(id, { status, error: known?.failed_error ?? String((e as Error).message).slice(0, 200) });
+      throw Object.assign(new Error(status === 'Failed' ? 'Payment failed' : 'Payment still in flight, check back shortly'), { statusCode: 502 });
     }
-  });
+  }
 
   // --- websockets ---
   app.get<{ Params: { id: string } }>('/ws/:id', { websocket: true }, (socket, req) => {

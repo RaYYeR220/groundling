@@ -91,7 +91,7 @@ async function main() {
   engine.start();
   setInterval(() => void engine.payDevShares(), 5000);
 
-  const app = Fastify({ logger: { level: 'warn' }, trustProxy: true });
+  const app = Fastify({ logger: { level: 'warn' }, trustProxy: '127.0.0.1' });
   await app.register(cors, { origin: (opt('CORS_ORIGINS') ?? '*').split(',') });
   await app.register(websocket);
   registerApi(app, { store, rooms, engine, guest, rate, guestNodes, studioNodes, hubPubkeys, demoRoomIds: demo });

@@ -1,5 +1,7 @@
 // Minimal typed JSON-RPC client for a Fiber node (fnn v0.10.x).
 // Numbers on the wire are 0x-prefixed hex strings.
+import { fetch as guardedFetch } from 'undici';
+import { publicOnlyAgent } from './publicOnly.js';
 
 export type InvoiceStatus = 'Open' | 'Received' | 'Paid' | 'Cancelled' | 'Expired';
 export type PaymentStatus = 'Created' | 'Inflight' | 'Success' | 'Failed';
@@ -8,6 +10,8 @@ export interface FiberEndpoint {
   url: string;
   /** Biscuit token for nodes that enforce RPC auth (a streamer's own node). */
   token?: string;
+  /** Streamer-supplied URL: only public addresses may be dialled. */
+  untrusted?: boolean;
 }
 
 export class FiberRpcError extends Error {
@@ -63,12 +67,16 @@ export class FiberRpc {
   async call<T>(method: string, params?: Record<string, unknown>): Promise<T> {
     const headers: Record<string, string> = { 'content-type': 'application/json' };
     if (this.endpoint.token) headers.authorization = `Bearer ${this.endpoint.token}`;
-    const res = await fetch(this.endpoint.url, {
+    const init = {
       method: 'POST',
       headers,
       body: JSON.stringify({ id: ++this.seq, jsonrpc: '2.0', method, params: params ? [params] : [] }),
       signal: AbortSignal.timeout(this.timeoutMs),
-    });
+      redirect: 'error' as const,
+    };
+    const res = this.endpoint.untrusted
+      ? await guardedFetch(this.endpoint.url, { ...init, dispatcher: publicOnlyAgent })
+      : await fetch(this.endpoint.url, init);
     if (!res.ok) throw new FiberRpcError(method, res.status, `HTTP ${res.status}`);
     const body = (await res.json()) as { result?: T; error?: { code?: number; message?: string } };
     if (body.error) throw new FiberRpcError(method, body.error.code, body.error.message ?? 'unknown error');
