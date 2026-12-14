@@ -11,25 +11,5 @@ coverage/
 *.db-*
 .DS_Store
 .vercel/
-# working notes and design scratch never ship
-BRIEF.md
-SHIP-STATE.md
-ALTERNATIVES.md
-submission*.md
-.remember/
-MEMORY.md
-superpowers/
-docs/superpowers/
-plans/
-specs/
-.agents/
-.claude/
-*-internal/
-*-backup*
+notes/
 *.bundle
-ui-prototypes/
-mockups/
-design-ref/
-variants/
-
-.vercel
