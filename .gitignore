@@ -13,3 +13,4 @@ coverage/
 .vercel/
 notes/
 *.bundle
+*.tsbuildinfo

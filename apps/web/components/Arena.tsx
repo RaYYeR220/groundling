@@ -21,7 +21,9 @@ function palette(el: HTMLElement) {
   const rgb = (k: string) => `rgb(${v(k).split(' ').join(',')})`;
   const rgba = (k: string, a: number) => `rgba(${v(k).split(' ').join(',')},${a})`;
   return {
-    ground: v('--ground') || '#0c0c0b',
+    sans: `${v('--font-sans') || 'system-ui'}, sans-serif`,
+    serif: `${v('--font-serif') || 'serif'}, serif`,
+    ground: v('--ground') || '#12100d',
     ink: v('--ink') || '#edece7',
     ink3: v('--ink-3') || '#6f6e68',
     help: rgb('--help'),
@@ -30,7 +32,7 @@ function palette(el: HTMLElement) {
     helpA: (a: number) => rgba('--help', a),
     chaosA: (a: number) => rgba('--chaos', a),
     inkA: (a: number) => {
-      const hex = v('--ink') || '#edece7';
+      const hex = v('--ink') || '#efe8dc';
       const n = parseInt(hex.slice(1), 16);
       return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
     },
@@ -79,7 +81,7 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
       }
       if (!snap) {
         ctx.fillStyle = pal.ink3;
-        ctx.font = '500 26px "General Sans", sans-serif';
+        ctx.font = `500 26px ${pal.sans}`;
         ctx.textAlign = 'center';
         ctx.fillText('Connecting to the arena…', CX, CY);
         return;
@@ -182,7 +184,7 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
         if (label >= 0 && !labelled.has(label)) {
           labelled.add(label);
           const name = snap.labels[label] ?? '';
-          ctx.font = '500 24px "General Sans", sans-serif';
+          ctx.font = `500 24px ${pal.sans}`;
           ctx.textAlign = 'center';
           ctx.fillStyle = pal.chaos;
           ctx.fillText(name, x, y - (kind === 1 ? 40 : 22));
@@ -247,7 +249,7 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
         ctx.arc(m.x, m.y, 30 + 70 * left, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
-        ctx.font = '500 18px "General Sans", sans-serif';
+        ctx.font = `500 18px ${pal.sans}`;
         ctx.fillStyle = pal.chaos;
         ctx.textAlign = 'center';
         ctx.fillText(m.by, m.x, m.y - 40 - 70 * left);
@@ -272,7 +274,7 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
           const p = age / 2600;
           const help = HELP.has(e.effect);
           const text = `${e.by} · ${EFFECT_LABEL[e.effect] ?? e.effect}`;
-          ctx.font = '500 28px "General Sans", sans-serif';
+          ctx.font = `500 28px ${pal.sans}`;
           const w = ctx.measureText(text).width + 48;
           const x = Math.min(ARENA.w - w / 2 - 12, Math.max(w / 2 + 12, e.x));
           const y = Math.max(40, e.y - 40 - p * 30);
@@ -305,10 +307,10 @@ export function Arena({ snapRef, eventsRef, transparent = false }: { snapRef: Sn
         ctx.strokeRect(CX - 330, CY - 92, 660, 184);
         ctx.textAlign = 'center';
         ctx.fillStyle = pal.ink;
-        ctx.font = '600 44px "General Sans", sans-serif';
+        ctx.font = `400 58px ${pal.serif}`;
         const won = end?.winner ?? (snap.core.hp > 0 ? 'help' : 'chaos');
         ctx.fillText(won === 'help' ? 'The core held' : 'The core broke', CX, CY - 22);
-        ctx.font = '400 20px "General Sans", sans-serif';
+        ctx.font = `400 20px ${pal.sans}`;
         ctx.fillStyle = pal.ink3;
         const top = end?.top?.length ? `Top gifters: ${end.top.map((x) => x.name).join(' · ')}` : 'No gifts landed this round';
         ctx.fillText(top, CX, CY + 18);

@@ -4,6 +4,8 @@ import type { NextConfig } from 'next';
 const config: NextConfig = {
   transpilePackages: ['@groundling/protocol'],
   poweredByHeader: false,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: { root: path.join(__dirname, '../..') },
   outputFileTracingRoot: path.join(__dirname, '../..'),
   // The in-browser Fiber node shares memory between its workers, which needs a cross-origin isolated page.

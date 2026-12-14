@@ -1,0 +1,94 @@
+/* Landing — the yard. Shares the app tokens from globals.css. */
+.ld { --gold: rgb(var(--accent)); background: var(--ground); color: var(--ink); overflow-x: clip; }
+.ld-hero { position: relative; min-height: 100svh; min-height: max(100svh, 720px); overflow: hidden; }
+.ld-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+.ld-nav { position: absolute; z-index: 3; top: 0; left: 0; right: 0; width: min(1240px, 90vw); height: 68px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.ld-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; }
+.ld-links { display: flex; gap: 28px; font-size: 14px; color: var(--ink-2); }
+.ld-links a:hover { color: var(--ink); }
+/* The copy block sits at the optical centre of the first screen, not under the nav. */
+.ld-copy { position: absolute; z-index: 2; left: 50%; top: 41%; transform: translate(-50%, -50%); width: min(1100px, 92vw); display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
+.ld-copy::before { content: ''; position: absolute; inset: -60px -120px; background: radial-gradient(closest-side, rgba(18, 16, 13, .92), rgba(18, 16, 13, .6) 60%, rgba(18, 16, 13, 0)); z-index: -1; }
+.ld-copy a, .ld-copy button { pointer-events: auto; }
+.ld h1.ld-title { font-family: var(--serif); font-weight: 400; font-size: clamp(58px, 8.3vw, 124px); line-height: .92; letter-spacing: -.03em; margin: 0; }
+.ld-title em { font-style: italic; color: var(--gold); }
+.ld-sub { margin: 22px 0 0; font-size: 18px; line-height: 1.55; color: var(--ink-2); max-width: 650px; text-wrap: pretty; }
+.ld-ctas { margin-top: 26px; display: flex; gap: 10px; }
+.ld-btn { height: 48px; padding: 0 22px; border-radius: var(--r); display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; transition: background .2s, border-color .2s, transform .2s var(--ease); }
+.ld-btn.p { background: var(--ink); color: var(--ground); }
+.ld-btn.p:hover { background: #fff; }
+.ld-btn.s { border: 1px solid var(--line-2); background: rgba(18, 16, 13, .6); }
+.ld-btn.s:hover { border-color: var(--ink-3); }
+.ld-proof { margin-top: 16px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+.ld-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(rgba(18, 16, 13, 0), rgba(18, 16, 13, .94)); pointer-events: none; z-index: 1; }
+.ld-hud { position: absolute; z-index: 2; left: 0; right: 0; bottom: 18px; width: min(1240px, 90vw); margin: 0 auto; display: flex; justify-content: space-between; gap: 16px; font-family: var(--mono); font-size: 12px; color: var(--ink-2); pointer-events: none; }
+.ld-hud b { font-weight: 500; color: var(--ink); }
+.ld-hud .c { color: var(--ink-3); }
+.ld-live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgb(var(--help)); margin-right: 6px; vertical-align: 1px; }
+.ld-live.off { background: transparent; border: 1px solid var(--ink-3); }
+.rise { opacity: 0; transform: translateY(14px); animation: ld-rise .9s var(--ease) forwards; }
+.d1 { animation-delay: .08s; } .d2 { animation-delay: .18s; } .d3 { animation-delay: .28s; }
+@keyframes ld-rise { to { opacity: 1; transform: none; } }
+.revealed .rise { opacity: 1; transform: none; }
+
+.ld-sec { width: min(1240px, 90vw); margin: 0 auto; padding: 110px 0; border-top: 1px solid var(--line); }
+.ld-kick { font-family: var(--mono); font-size: 12px; color: var(--ink-3); margin-bottom: 18px; }
+.ld-h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 68px); line-height: 1; letter-spacing: -.025em; max-width: 900px; margin: 0; }
+.ld-h2 em { font-style: italic; color: var(--gold); }
+.ld-lead { margin: 18px 0 0; font-size: 18px; color: var(--ink-2); max-width: 680px; line-height: 1.55; }
+.ld-steps { margin-top: 56px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.ld-step { background: var(--ground); padding: 28px 26px 30px; display: grid; gap: 14px; align-content: start; }
+.ld-step .n { font-family: var(--mono); font-size: 34px; letter-spacing: -.02em; }
+.ld-step .n small { font-size: 14px; color: var(--ink-3); margin-left: 6px; }
+.ld-step h3 { font-size: 20px; font-weight: 500; margin: 0; letter-spacing: -.01em; }
+.ld-step p { margin: 0; color: var(--ink-2); line-height: 1.55; font-size: 15px; }
+.ld-glyph { width: 22px; height: 22px; border-radius: 50%; }
+.ld-glyph.held { border: 2px solid var(--gold); }
+.ld-glyph.settled { background: var(--ink); }
+.ld-glyph.refunded { border: 1.5px dashed rgb(var(--refund)); }
+
+.ld-bars { margin-top: 52px; display: grid; gap: 16px; max-width: 980px; }
+.ld-bar { display: grid; grid-template-columns: 190px minmax(0, 1fr) 230px; gap: 18px; align-items: center; font-size: 15px; }
+.ld-bar .track { height: 10px; background: var(--well); border-radius: 1px; overflow: hidden; }
+.ld-bar .fill { height: 100%; background: var(--ink-3); width: 0; transition: width 1.4s var(--ease); }
+.ld-bar.us .fill { background: var(--gold); }
+.ld-bar .v { font-family: var(--mono); font-size: 13px; color: var(--ink-2); text-align: right; }
+.ld-bar.us .name, .ld-bar.us .v { color: var(--ink); }
+.ld-note { margin-top: 22px; font-size: 13px; color: var(--ink-3); max-width: 860px; line-height: 1.6; }
+.ld-note a { text-decoration: underline; }
+
+.ld-who { margin-top: 52px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ld-card { border: 1px solid var(--line); background: var(--raise); padding: 26px; display: grid; gap: 12px; align-content: start; border-radius: var(--r); }
+.ld-card h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 30px; letter-spacing: -.02em; }
+.ld-card p { margin: 0; color: var(--ink-2); line-height: 1.55; font-size: 15px; }
+.ld-card a.more { margin-top: 6px; font-size: 14px; color: var(--gold); }
+
+.ld-stats { margin-top: 48px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.ld-stat { background: var(--ground); padding: 24px; }
+.ld-stat .v { font-family: var(--mono); font-size: 36px; letter-spacing: -.02em; }
+.ld-stat .k { font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+.ld-run { margin-top: 22px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+.ld-run code { font-family: var(--mono); background: var(--well); padding: 6px 10px; border-radius: var(--r); color: var(--ink); }
+
+.ld-foot { width: min(1240px, 90vw); margin: 0 auto; padding: 36px 0 48px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+.ld-foot a:hover { color: var(--ink); }
+.ld-toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 20; background: var(--ink); color: var(--ground); padding: 11px 16px; border-radius: var(--r); font-size: 14px; display: flex; gap: 12px; align-items: center; max-width: 92vw; }
+.ld-toast a { text-decoration: underline; font-weight: 500; }
+
+@media (max-width: 860px) {
+  .ld-links { display: none; }
+  .ld-copy { top: 124px; transform: translateX(-50%); }
+  .ld h1.ld-title { font-size: clamp(46px, 14vw, 58px); }
+  .ld-sub { font-size: 15.5px; margin-top: 16px; }
+  .ld-ctas { flex-direction: column; width: 100%; max-width: 340px; margin-top: 20px; }
+  .ld-btn { height: 46px; }
+  .ld-proof .long { display: none; }
+  .ld-btn { justify-content: center; }
+  .ld-hud .c, .ld-hud .score { display: none; }
+  .ld-hud { font-size: 11px; justify-content: center; }
+  .ld-steps, .ld-who, .ld-stats { grid-template-columns: 1fr; }
+  .ld-bar { grid-template-columns: 1fr; gap: 6px; }
+  .ld-bar .v { text-align: left; }
+  .ld-sec { padding: 80px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } .ld-bar .fill { transition: none; } }
