@@ -3,28 +3,26 @@
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import { isIP } from 'node:net';
 import { Agent } from 'undici';
+import ipaddr from 'ipaddr.js';
 
-function v4Private(ip: string) {
-  const [a, b] = ip.split('.').map(Number) as [number, number];
-  return (
-    a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 192 && b === 0) || (a === 198 && (b === 18 || b === 19)) || a >= 224
-  );
-}
-
+/** Only globally routable unicast addresses pass; mapped/compatible IPv4 is unwrapped first. */
 export function isPrivateAddress(ip: string): boolean {
-  if (isIP(ip) === 4) return v4Private(ip);
-  const v = ip.toLowerCase();
-  if (v === '::' || v === '::1') return true;
-  if (v.startsWith('::ffff:')) return v4Private(v.slice(7));
-  return v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80') || v.startsWith('ff');
+  if (!ipaddr.isValid(ip)) return true;
+  let a = ipaddr.parse(ip);
+  if (a.kind() === 'ipv6') {
+    const v6 = a as ipaddr.IPv6;
+    if (v6.isIPv4MappedAddress()) a = v6.toIPv4Address();
+  }
+  return a.range() !== 'unicast';
 }
 
 export function assertPublicHttpsUrl(raw: string): URL {
   const u = new URL(raw);
   if (u.protocol !== 'https:') throw new Error('The node URL must use https');
   if (u.username || u.password) throw new Error('Put credentials in the token field, not the URL');
-  if (isIP(u.hostname) && isPrivateAddress(u.hostname)) throw new Error('The node URL must be publicly reachable');
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  if (isIP(host)) throw new Error('Use a hostname for your node, not a raw IP address');
+  if (!host.includes('.') || host.endsWith('.local') || host.endsWith('.internal') || host === 'localhost') throw new Error('The node URL must be publicly reachable');
   return u;
 }
 

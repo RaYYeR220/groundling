@@ -1,0 +1,12 @@
+{
+  "name": "@groundling/sdk",
+  "version": "0.1.0",
+  "description": "Let viewers' Fiber Network gifts drive your game. Payments settle only when your game says the effect landed.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p ." },
+  "dependencies": { "@groundling/protocol": "workspace:*" },
+  "license": "MIT"
+}

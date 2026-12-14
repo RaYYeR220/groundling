@@ -206,6 +206,9 @@ importers:
       fastify:
         specifier: ^5.12.9
         version: 5.12.9
+      ipaddr.js:
+        specifier: ^2.5.0
+        version: 2.5.0
       undici:
         specifier: ^8.14.1
         version: 8.14.1
@@ -235,7 +238,32 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.2)(tsx@4.23.16))
 
+  examples/pond:
+    dependencies:
+      '@groundling/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      ws:
+        specifier: ^8.18.3
+        version: 8.23.2
+    devDependencies:
+      '@types/ws':
+        specifier: ^8.18.1
+        version: 8.18.2
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+
   packages/protocol: {}
+
+  packages/sdk:
+    dependencies:
+      '@groundling/protocol':
+        specifier: workspace:*
+        version: link:../protocol
 
 packages:
 
