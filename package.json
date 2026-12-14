@@ -1,0 +1,16 @@
+{
+  "name": "groundling",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "dev:server": "pnpm --filter @groundling/server dev",
+    "dev:web": "pnpm --filter @groundling/web dev"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
