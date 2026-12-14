@@ -99,8 +99,10 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
   /** Returns true when the caller uses the public demo key (view and capped withdrawals only). */
   const owner = (req: FastifyRequest, lr: LiveRoom) => {
     const key = (req.headers['x-owner-key'] as string | undefined) ?? '';
+    const isDemo = key === d.demoKey;
+    if (isDemo && lr.row.lane === 'mainnet') throw Object.assign(new Error('The demo key does not work on mainnet rooms'), { statusCode: 403 });
     if (key !== lr.row.owner_key) throw Object.assign(new Error('Wrong studio key'), { statusCode: 403 });
-    return d.demoRoomIds.has(lr.row.id) && key === d.demoKey;
+    return isDemo;
   };
   let demoPaidToday = { day: '', shannons: 0n };
 
@@ -157,12 +159,22 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
   });
 
   // --- testnet faucet relay for in-browser Fiber nodes (Nervos Pudge faucet) ---
-  const faucetIps = new Map<string, number>();
+  const faucetSeen = new Map<string, number>(); // client prefix or destination address -> last claim
+  let faucetDay = { day: '', n: 0 };
+  const clientKey = (raw: string) => (raw.includes(':') ? raw.split(':').slice(0, 4).join(':') : raw); // IPv6 /64
   app.post('/api/faucet', async (req) => {
     const body = z.object({ address: z.string().regex(/^ckt1[0-9a-z]{40,120}$/, 'a testnet ckt1… address') }).parse(req.body);
-    const last = faucetIps.get(ip(req)) ?? 0;
-    if (Date.now() - last < 3_600_000) throw Object.assign(new Error('One faucet claim per hour from this address'), { statusCode: 429 });
-    faucetIps.set(ip(req), Date.now());
+    const now = Date.now();
+    for (const [k, t] of faucetSeen) if (now - t > 3_600_000) faucetSeen.delete(k);
+    const day = new Date().toISOString().slice(0, 10);
+    if (faucetDay.day !== day) faucetDay = { day, n: 0 };
+    const who = `ip:${clientKey(ip(req))}`;
+    const dest = `addr:${body.address}`;
+    if (faucetSeen.has(who) || faucetSeen.has(dest)) throw Object.assign(new Error('One faucet claim per hour per visitor and per address'), { statusCode: 429 });
+    if (faucetDay.n >= 60) throw Object.assign(new Error('The faucet relay has reached today’s limit; claim directly at faucet.nervos.org'), { statusCode: 429 });
+    faucetSeen.set(who, now);
+    faucetSeen.set(dest, now);
+    faucetDay.n++;
     const r = await fetch('https://faucet-api.nervos.org/claim_events', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -287,8 +299,11 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
       const day = new Date().toISOString().slice(0, 10);
       if (demoPaidToday.day !== day) demoPaidToday = { day, shannons: 0n };
       if (demoPaidToday.shannons + amount > 1000n * 100_000_000n) throw Object.assign(new Error('The demo studio has paid out its 1,000 CKB for today'), { statusCode: 429 });
-      demoPaidToday.shannons += amount;
+      demoPaidToday.shannons += amount; // released again below unless the node confirms Success
     }
+    const releaseDemo = (status: string) => {
+      if (demoSession && status === 'Failed') demoPaidToday.shannons -= amount;
+    };
     const id = crypto.randomUUID();
     const hash = parsed.invoice.data.payment_hash;
     d.store.insertPayout({ id, room_id: lr.row.id, invoice: body.invoice, amount: amount.toString(), payment_hash: hash, status: 'Created', error: null, created_at: Date.now() });
@@ -301,12 +316,14 @@ export function registerApi(app: FastifyInstance, d: ApiDeps) {
       }
       const final = await studio.getPayment(hash);
       d.store.updatePayout(id, { status: final.status, error: final.failed_error ?? null });
+      releaseDemo(final.status);
       return { status: final.status, error: final.failed_error ?? null, paymentHash: hash, fee: final.fee };
     } catch (e) {
       // Never assume failure: only a node-confirmed Failed frees the balance again.
       const known = await studio.getPayment(hash).catch(() => null);
       const status = known?.status ?? 'Inflight';
       d.store.updatePayout(id, { status, error: known?.failed_error ?? String((e as Error).message).slice(0, 200) });
+      releaseDemo(status);
       throw Object.assign(new Error(status === 'Failed' ? 'Payment failed' : 'Payment still in flight, check back shortly'), { statusCode: 502 });
     }
   }

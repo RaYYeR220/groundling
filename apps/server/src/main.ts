@@ -72,7 +72,15 @@ async function main() {
   const demo = new Set<string>();
   const seed = async (spec: Parameters<Rooms['create']>[0], ownerKey = demoKey) => {
     if (ownerKey === demoKey) demo.add(spec.id!);
-    if (rooms.get(spec.id!)) return;
+    const existing = rooms.get(spec.id!);
+    if (existing) {
+      // keep stored owner keys in line with config (rotates the mainnet key if it ever changes)
+      if (existing.row.owner_key !== ownerKey) {
+        existing.row.owner_key = ownerKey;
+        store.updateRoom(spec.id!, { owner_key: ownerKey });
+      }
+      return;
+    }
     try {
       await rooms.create({ ...spec, ownerKey }, (lr) => sieges.push(lr));
     } catch (e) {
@@ -86,6 +94,7 @@ async function main() {
     if (ownUrl) await seed({ id: 'own-node', title: 'Core Siege — on the streamer’s own node', streamer: 'Rin', lane: 'testnet', game: 'core-siege', custody: 'own-node', rpcUrl: ownUrl, rpcToken: opt('OWN_NODE_TOKEN') });
   }
   // the mainnet room is never controlled by the public demo key
+  if (lanes.mainnet && env('MAINNET_OWNER_KEY') === demoKey) throw new Error('MAINNET_OWNER_KEY must differ from DEMO_OWNER_KEY');
   if (lanes.mainnet) await seed({ id: 'mainnet', title: 'Core Siege — real CKB on mainnet', streamer: 'Groundling', lane: 'mainnet', game: 'core-siege', custody: 'hosted', devSharePct: 0 }, env('MAINNET_OWNER_KEY'));
 
   await engine.recover();
