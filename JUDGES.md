@@ -1,6 +1,6 @@
 # Reviewing Groundling in five minutes
 
-Everything below runs on Fiber testnet against nodes we operate. Nothing needs an install, a wallet or a faucet.
+Everything below runs on Fiber testnet against nodes we operate. Nothing needs an install, a wallet or a faucet. Prefer to watch first? The 2:44 demo: https://youtu.be/yEhR4nU3IeQ
 
 **0. The front page is live (15 s).** https://groundling-live.vercel.app shows the real arena in the middle of a ring of viewers; each thread is a real gift from the arena's feed (demo viewers fill in only while it is quiet, and the footer says so). Click any viewer dot to send a real gift from that spot.
 

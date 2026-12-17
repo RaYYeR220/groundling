@@ -237,6 +237,7 @@ export function Landing() {
       <footer className="ld-foot">
         <span>Groundling · gifts that only count when they land</span>
         <span className="row" style={{ gap: 18 }}>
+          <a href="https://youtu.be/yEhR4nU3IeQ">Demo video</a>
           <Link href="/live/arena">Live arena</Link>
           <Link href="/studio">Studio</Link>
           <a href="/wallet">Wallet</a>

@@ -6,6 +6,7 @@ Viewers pay a few cents to change what happens in a streamer's live game: drop a
 
 On TikTok LIVE a creator receives about $0.25 of every $1.10 a viewer spends on gifts. On Groundling the full price reaches the stream about 170 ms after the tap, and the viewer pays a 0.1% routing fee.
 
+- **Demo video (2:44):** https://youtu.be/yEhR4nU3IeQ
 - **Live arena:** https://groundling-live.vercel.app/live/arena (no sign-up: a guest wallet pays from a real Fiber node)
 - **Streamer studio (demo):** https://groundling-live.vercel.app/studio/arena?key=demo
 - **Proof page (live numbers):** https://groundling-live.vercel.app/proof
